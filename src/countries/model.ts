@@ -34,7 +34,14 @@ export function summary({
   name,
   region,
   capital,
-  flags,
 }: Country): Country {
-  return { alpha2Code, name, region: region || "Other", capital, flags };
+  return {
+    alpha2Code,
+    name,
+    region: region?.startsWith("Antarctic") ? "Polar" : region || "Other",
+    capital,
+    flags: {
+      png: "https://flagcdn.com/w320/" + alpha2Code.toLowerCase() + ".png",
+    },
+  };
 }

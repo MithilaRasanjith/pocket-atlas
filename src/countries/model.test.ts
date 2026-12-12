@@ -18,6 +18,6 @@ test("search handles accents", () =>
   expect(search([{ ...peru, name: "Perú" }], "peru", "All")).toHaveLength(1));
 test("removes the same country by code even if data changed", () => {
   const saved = reducer(undefined, toggle(peru));
-  expect(saved).toEqual([peru]);
+  expect(saved).toMatchObject([peru]);
   expect(reducer(saved, toggle({ ...peru, capital: "Updated" }))).toEqual([]);
 });

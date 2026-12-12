@@ -124,6 +124,7 @@ function Atlas() {
   async function signOut() {
     try {
       await logout();
+      store.dispatch(load([]));
       setUser(null);
     } catch {
       alert("Could not clear your session. Please try again.");
@@ -145,7 +146,7 @@ function Atlas() {
         ) : failed ? (
           <Message
             title="Storage unavailable"
-            text="Couldnâ€™t open your saved data."
+            text="Could not open your saved data."
             action={() => enter()}
           />
         ) : (
