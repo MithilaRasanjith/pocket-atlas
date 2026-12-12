@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Pocket Atlas",
+    "slug": "atlas-pocket",
+    "version": "1.0.0",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.pocketatlas.discovery"
+    },
+    "ios": {
+      "bundleIdentifier": "com.pocketatlas.discovery"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
