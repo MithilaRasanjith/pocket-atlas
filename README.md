@@ -4,14 +4,16 @@ A React Native travel wishlist for IN3210 Assignment 2. Index ending **18** sele
 
 ## Run locally
 
-Use Node.js 22 (tested with 22.21), npm and an internet connection. From the project root run
+Use Node.js 22.13 or later in the 22.x series (tested with 22.21), npm and an internet connection. From the project root run
 
 ```sh
 npm ci
 npm start
 ```
 
-Scan the QR code with an Expo Go client compatible with SDK 54. Alternatively, start an Android emulator with the Android SDK configured and run `npm run android`. For an iOS simulator use `npm run ios` on macOS. Run `npm run web` for a browser preview.
+Use Expo Go for SDK 58. Connect the phone and computer to the same Wi-Fi network. On iPhone, scan the terminal QR code with Camera and tap the Expo Go prompt. On Android, scan inside Expo Go. After upgrading from an older SDK, stop any previous server and run `npm start -- --clear` once to generate a fresh QR code.
+
+Alternatively, start an Android emulator with the Android SDK configured and run `npm run android`. For an iOS simulator use `npm run ios` on macOS. Run `npm run web` for a browser preview.
 
 Sign in with **emilys** and **emilyspass**. [DummyJSON](https://dummyjson.com) simulates account creation at `POST /users/add`. Use fictional data only. After registering, sign in with the demo account because DummyJSON does not retain new users. Login uses `POST /auth/login`. No API key or environment file is needed.
 

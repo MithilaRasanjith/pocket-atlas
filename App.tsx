@@ -104,23 +104,37 @@ function Atlas() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const c = night ? dark : light;
-  async function enter(account?: User) {
+  const [request, setRequest] = useState<{ account?: User }>({});
+  useEffect(() => {
+    let active = true;
+    async function readAccount() {
+      const theme = await AsyncStorage.getItem("atlas.dark");
+      const current = request.account ?? (await restore());
+      const rows = current ? await readFavourites(current.id) : [];
+      return { theme, current, rows };
+    }
+    readAccount()
+      .then(({ theme, current, rows }) => {
+        if (!active) return;
+        store.dispatch(load(rows));
+        setNight(theme === "true");
+        setUser(current);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [request]);
+  function enter(account?: User) {
     setLoading(true);
     setFailed(false);
-    try {
-      setNight((await AsyncStorage.getItem("atlas.dark")) === "true");
-      const current = account ?? (await restore());
-      if (current) store.dispatch(load(await readFavourites(current.id)));
-      setUser(current);
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
+    setRequest({ account });
   }
-  useEffect(() => {
-    void enter();
-  }, []);
   async function signOut() {
     try {
       await logout();
