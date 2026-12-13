@@ -91,5 +91,3 @@ npx expo export --platform all
 Seven Jest tests cover [form validation](src/auth/validation.test.ts), [search and favourite toggling](src/countries/model.test.ts).
 
 To check persistence on a phone, save Sri Lanka, switch to dark mode and fully close the app. Reopen it within an hour and check the greeting, theme and Favourites tab. Remove Sri Lanka, sign out and reopen the app to check that the login screen appears.
-
-[AI usage and corrections](AI_USAGE.md) · [Demo recording script](DEMO.md)
