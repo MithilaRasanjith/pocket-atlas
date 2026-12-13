@@ -1,13 +1,24 @@
-# AI usage
+# AI usage in Pocket Atlas
 
-OpenAI Codex assisted with interpreting the brief, scaffolding the Expo project, implementing the screens, API calls, navigation, validation, persistence and tests, and drafting the documentation.
+## How I used AI
 
-## Corrections during implementation
+I used ChatGPT and OpenAI Codex to interpret the assignment requirements and develop Pocket Atlas. Codex set up the Expo and TypeScript project and generated substantial parts of the implementation, including the authentication forms, navigation, API integration, Redux state, smart search, favourites, dark mode and Jest tests. It also ran checks, captured browser screenshots and helped draft the README and demo script.
 
-The first generated country integration used www.apicountries.com. A direct request succeeded, but the browser test showed that its redirect blocked access from the app. Codex inspected the final response URL and changed the base URL in `src/countries/api.ts` to countries.dev. Repeating the test loaded the list and the Sri Lanka guide. A failed flag image also led to generating FlagCDN URLs from the country code.
+## A change I requested after testing on my iPhone
 
-These were AI-assisted corrections. The student should record their own change and reasoning after reviewing and testing the implementation.
+The first implementation used Expo SDK 54. When I scanned the project QR code on my iPhone, Expo Go asked for SDK 58. The browser preview had worked, but I needed to run the app on my phone for the demonstration.
 
-## Verification limits
+I reported the version mismatch and asked Codex to upgrade the project. Codex updated Expo, React Native and the related dependencies, then adjusted the startup code and test configuration. I also encountered an Expo sign-in prompt and shared the error for troubleshooting. After resolving the sign-in issue, I opened Pocket Atlas on my iPhone.
 
-The browser flow exercised registration, login, filtering, country details, saving, reloading, signing in again, removing a favourite, switching themes and signing out. Android and iOS bundles were exported. Native secure storage and relaunch behaviour still require a device check.
+The [SDK upgrade commit](https://github.com/MithilaRasanjith/pocket-atlas/commit/4f0a4d6) records the changes. This experience showed me why a successful browser test alone cannot confirm that a project will open in the installed version of Expo Go.
+
+## API correction during testing
+
+The first country integration used `www.apicountries.com`. A direct request succeeded, but the browser blocked the redirect. Codex traced the request to `countries.dev`, updated the [API configuration](src/countries/api.ts) and repeated the browser test. The directory and Sri Lanka guide then loaded successfully.
+
+## Verification
+
+- I confirmed that Pocket Atlas opened on my iPhone.
+- Codex ran TypeScript, ESLint, Expo Doctor and seven Jest tests, and exported iOS, Android and web bundles.
+- The automated browser walkthrough covered simulated registration, login, search, region filtering, details, saving and removing a favourite, reloading and signing in again, changing the theme and signing out.
+- The browser walkthrough cannot verify native SecureStore behaviour or session restoration after fully closing the app on a phone.

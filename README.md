@@ -1,21 +1,43 @@
 # Pocket Atlas
 
-A React Native travel wishlist for IN3210 Assignment 2. Index ending **18** selects Travel & Countries and Smart search. Find a destination by country, capital or two-letter code, open its guide, and save it for later. The moon button switches to a remembered dark theme.
+**IN3210 Mobile Applications Development | Assignment 2**
+
+Pocket Atlas is a React Native app for exploring countries and building a travel wishlist. Search by country, capital or two-letter code, open a country guide and save destinations for later.
+
+My index ends in **18**, so the domain is **Travel & Countries** and the extra feature is **Smart search**. The bonus feature is a dark mode toggle that remembers the last setting.
 
 ## Run locally
 
-Use Node.js 22.13 or later in the 22.x series (tested with 22.21), npm and an internet connection. From the project root run
+Use Node.js 22.13 or later in the 22.x series, npm, an internet connection and Expo Go for SDK 58. No API key or environment file is required.
 
 ```sh
+git clone https://github.com/MithilaRasanjith/pocket-atlas.git
+cd pocket-atlas
 npm ci
 npm start
 ```
 
-Use Expo Go for SDK 58. Connect the phone and computer to the same Wi-Fi network. On iPhone, scan the terminal QR code with Camera and tap the Expo Go prompt. On Android, scan inside Expo Go. After upgrading from an older SDK, stop any previous server and run `npm start -- --clear` once to generate a fresh QR code.
+Connect the computer and phone to the same Wi-Fi network. Keep the terminal open.
 
-Alternatively, start an Android emulator with the Android SDK configured and run `npm run android`. For an iOS simulator use `npm run ios` on macOS. Run `npm run web` for a browser preview.
+- **iPhone** — Sign in to the same Expo account in Expo Go and the CLI. If necessary, stop the server, run `npx expo login`, then restart with `npm start`. Scan the terminal QR code with Camera.
+- **Android** — Scan the terminal QR code inside Expo Go.
+- **Browser** — Run `npm run web`. Reloading the page ends the browser session. Sign in again to see saved favourites.
 
-Sign in with **emilys** and **emilyspass**. [DummyJSON](https://dummyjson.com) simulates account creation at `POST /users/add`. Use fictional data only. After registering, sign in with the demo account because DummyJSON does not retain new users. Login uses `POST /auth/login`. No API key or environment file is needed.
+### Demo account
+
+Use these public DummyJSON credentials on the Pocket Atlas login screen.
+
+| Username | Password |
+| --- | --- |
+| `emilys` | `emilyspass` |
+
+[DummyJSON](https://dummyjson.com) simulates registration through `POST /users/add`. Use fictional details. New accounts are temporary, so use the demo credentials above after registering.
+
+### Try smart search
+
+1. Select **Asia** on Home and type `sri`. After a short pause, the list shows Sri Lanka.
+2. Keep the same text and select **Europe**. The app displays **No matches** because both conditions must match.
+3. Tap **Clear filters** to reset the text and region. Search for `LK` to find Sri Lanka by code.
 
 ## Screenshots
 
@@ -31,17 +53,31 @@ Captured from the running Expo web build at 390 × 844. Native appearance may va
 
 ## Architecture
 
-- `App.tsx` restores the session and loads the current account’s saved countries before mounting the signed-in screens. React Navigation switches between Auth and a stack containing Home and Favourites tabs plus Details. Both tabs open the same guide with a typed string ID.
-- `src/auth` contains validation, forms, DummyJSON requests and secure session handling. Expo SecureStore holds the one-hour native session. Startup checks expiry and logout deletes it. Browser sign-in lasts until reload.
-- `src/store.ts` connects the Redux Toolkit store, API middleware and favourites listener. `src/countries/api.ts` defines the two RTK Query endpoints. `Screens.tsx` renders lists, loading indicators, retry actions, empty states and details.
-- `src/favourites` contains the toggle reducer and AsyncStorage listener. `src/ui.tsx` holds shared spacing, type styles, colours and Feather controls.
+| Area | Implementation |
+| --- | --- |
+| Navigation | [App.tsx](App.tsx) restores the session and saved list. React Navigation separates the authentication flow from the Home and Favourites tabs. Both tabs open Details with a typed country code. |
+| Authentication | [Validation](src/auth/validation.ts) checks form inputs. [Session handling](src/auth/session.ts) calls DummyJSON, stores the native session in Expo SecureStore, checks its one-hour expiry on startup and deletes it on logout. |
+| Country data | The [Redux Toolkit store](src/store.ts) connects [RTK Query endpoints](src/countries/api.ts) to the [screens](src/countries/Screens.tsx), which handle loading, retry and empty states. |
+| Favourites | The [reducer](src/favourites/slice.ts) toggles a country by code. A [listener](src/favourites/persistence.ts) saves the updated list to AsyncStorage. |
+| Appearance | [Shared controls and theme tokens](src/ui.tsx) define colours, spacing, typography and Feather icons. AsyncStorage remembers the theme. |
 
 ## Key decisions
 
-1. **API choice.** The suggested REST Countries v3.1 endpoints returned HTTP 200 with a deprecation error in the body. [Countries API](https://countries.dev/countries) returned 250 countries and territories and provides [individual lookups by code](https://countries.dev/alpha/LK). Using its direct host avoids a browser redirect problem. [FlagCDN](https://flagcdn.com) provides consistent flag URLs. The country code remains visible if a flag fails.
-2. **Separate server and local state.** RTK Query caches the list and individual guides independently, exposes loading and retry state and avoids hand-written request reducers. Passing only a code to Details keeps the navigation state small and lets the guide load its own data.
-3. **Search locally.** The directory fits in one request. Typing updates the input immediately. An effect cancels the previous timer and commits the query after 350 ms. A memoised filter combines that query with the selected region. Case and accents are ignored. The region chip applies immediately. Try Asia with `sri`, then Europe for the empty state. Clear filters resets both controls.
-4. **Keep favourites independent of the network.** Save a small card snapshot per country under a user-specific key. The listener queues writes in order so rapid taps cannot let an older save overwrite a newer one. The full guide still needs the API on a fresh launch. AsyncStorage also remembers the theme. Tokens stay out of Redux and AsyncStorage.
+### Why use Countries API?
+
+The suggested REST Countries v3.1 endpoints returned a deprecation message even though the HTTP status was 200. [Countries API](https://countries.dev/countries) returned 250 countries and territories during testing and supports [individual country lookups](https://countries.dev/alpha/LK). Using the direct host also avoided a browser redirect issue. Flags come from [FlagCDN](https://flagcdn.com), with the country code as a fallback.
+
+### Why use RTK Query?
+
+The directory and a country guide need different amounts of data. RTK Query caches them separately and supplies loading and error states. Passing just `LK` to Details lets that screen request Sri Lanka’s full guide regardless of which tab opened it.
+
+### Why filter on the phone?
+
+The directory fits in one request. Each keystroke updates the search box immediately and cancels the previous timer. After 350 ms without another keystroke, the app updates the query. The [search function](src/countries/model.ts) ignores case and accents and combines the query with the selected region. Changing a chip applies immediately without another API call.
+
+### Why save a copy of each favourite?
+
+Saving the name, code, region, capital and flag URL lets Favourites display saved cards before another directory request completes. Each account has its own storage key. Writes run in order so a slower save cannot overwrite a later change. Images and full guides may still need the network. The native authentication token stays in SecureStore.
 
 ## Verification
 
@@ -49,9 +85,11 @@ Captured from the running Expo web build at 390 × 844. Native appearance may va
 npm run typecheck
 npm run lint
 npm test
-npx expo export --platform android --platform ios --platform web
+npx expo export --platform all
 ```
 
-Jest covers form rules, matching by capital, conflicting filters, accent handling and toggling by code. For a device check, sign in, save Sri Lanka, switch to dark mode and fully close the app. Reopen within an hour and check the greeting, theme and Favourites. Remove the country from the list, sign out and reopen to verify the login screen. Launch without internet after signing in to check the list error, then reconnect and tap Retry.
+Seven Jest tests cover [form validation](src/auth/validation.test.ts), [search and favourite toggling](src/countries/model.test.ts).
 
-See [AI usage](AI_USAGE.md) and the [demo walkthrough](DEMO.md).
+To check persistence on a phone, save Sri Lanka, switch to dark mode and fully close the app. Reopen it within an hour and check the greeting, theme and Favourites tab. Remove Sri Lanka, sign out and reopen the app to check that the login screen appears.
+
+[AI usage and corrections](AI_USAGE.md) · [Demo recording script](DEMO.md)
