@@ -1,6 +1,6 @@
 # AI usage
 
-OpenAI Codex assisted with interpreting the brief, scaffolding the Expo project, implementing the screens, API calls, navigation, validation, persistence and tests, and drafting the documentation. It also ran checks and captured the browser screenshots.
+OpenAI Codex assisted with interpreting the brief, scaffolding the Expo project, implementing the screens, API calls, navigation, validation, persistence and tests, and drafting the documentation.
 
 ## Corrections during implementation
 
